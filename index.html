@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="de">
+<head><script data-od-sandbox-shim>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barmeiers Bootshaus | Riverside Café & Beer Garden</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      /* Refined Palette: Dark Green & White */
+      --bg:           oklch(100% 0 0);        /* Pure White */
+      --surface:      oklch(98% 0.005 150);   /* Near-white with fainted green tint */
+      --fg:           oklch(20% 0.04 150);    /* Deep Forest Green */
+      --accent:       oklch(85% 0.16 95);     /* Golden Yellow */
+      --brand-green:  oklch(82% 0.12 135);    /* Fresh Green highlight */
+      --dark-green:   oklch(18% 0.04 150);    /* Primary Brand Dark Green */
+      --muted:        oklch(50% 0.02 150);    /* Muted Forest Grey */
+      --border:       oklch(92% 0.01 150);    /* Subtle Hairline Border */
+      
+      --font-display: 'Newsreader', 'Iowan Old Style', serif;
+      --font-body:    'Inter', -apple-system, system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      
+      --gutter: 2.5rem;
+      --max-width: 1400px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+    }
+
+    section {
+      padding: 140px 0;
+      position: relative;
+    }
+
+    /* Type Hierarchy */
+    h1, h2, h3 { 
+      font-family: var(--font-display); 
+      font-weight: 400; 
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .highlight-green { color: var(--brand-green); font-style: italic; }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 2.5rem 0;
+      transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    nav.scrolled {
+      padding: 1.25rem 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      text-decoration: none;
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      line-height: 0.9;
+    }
+
+    .logo span:last-child {
+      font-size: 0.6rem;
+      font-family: var(--font-body);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-top: 0.2rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 3rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--fg);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--brand-green); }
+
+    /* Hero */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0;
+      background: var(--dark-green);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-media {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .video-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      mix-blend-mode: overlay;
+      z-index: 2;
+    }
+
+    .image-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%; 
+      opacity: 0.8;
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      max-width: 1200px;
+      color: white;
+      perspective: 1500px;
+    }
+
+    .hero h1 {
+      font-size: clamp(3.5rem, 10vw, 9rem);
+      line-height: 1.1;
+      margin-bottom: 2rem;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .hero h1 .intro-text {
+      color: white;
+      font-weight: 300;
+      opacity: 0.95;
+    }
+
+    .hero h1 .brand-name {
+      color: var(--brand-green);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    /* Cinematic Hover Effect: Bloom & Drift v4 (Interactive Glow) */
+    .char {
+      display: inline-block;
+      transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), 
+                  filter 0.6s ease, 
+                  color 0.4s ease, 
+                  text-shadow 0.4s ease, 
+                  opacity 0.6s ease;
+      will-change: transform, filter, color;
+    }
+
+    .hero h1:hover .char {
+      opacity: 0.25;
+      filter: blur(8px);
+      transform: scale(0.8) rotate(-4deg);
+    }
+
+    .hero h1 .char:hover {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1.35) translateY(-30px) rotate(12deg);
+      color: white;
+      text-shadow: 0 0 50px var(--brand-green), 0 0 100px rgba(255,255,255,0.5);
+      z-index: 10;
+    }
+
+    .brand-name .char:hover {
+      color: var(--brand-green);
+      text-shadow: 0 0 50px white, 0 0 100px var(--brand-green);
+    }
+
+    /* Interactive Mouse Glow Overlay */
+    .hero-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(circle 350px at var(--mouse-x) var(--mouse-y), rgba(130, 150, 100, 0.2), transparent 80%);
+    }
+
+    /* About Section */
+    .section-intro {
+      max-width: 800px;
+      margin-bottom: 5rem;
+    }
+
+    .section-intro h2 {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      margin-bottom: 2rem;
+      color: var(--dark-green);
+    }
+
+    .section-intro p {
+      font-size: 1.4rem;
+      color: var(--fg);
+      max-width: 650px;
+      font-family: var(--font-display);
+    }
+
+    /* Features Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), 
+                  border-color 0.4s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-16px);
+      border-color: var(--dark-green);
+    }
+
+    .card-img {
+      height: 400px;
+      overflow: hidden;
+      background: var(--dark-green);
+    }
+
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+      transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .feature-card:hover .card-img img {
+      transform: scale(1.08);
+    }
+
+    .card-content {
+      padding: 2.5rem;
+    }
+
+    .card-content h3 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: var(--dark-green);
+    }
+
+    /* Dark Section Break */
+    .dark-section {
+      background: var(--dark-green);
+      color: white;
+      padding: 160px 0;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10rem;
+    }
+
+    .menu-title {
+      font-size: 4.5rem;
+      margin-bottom: 4rem;
+      color: white;
+    }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.3s ease;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .menu-item-info h4 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 400;
+    }
+
+    .menu-item-info p {
+      font-size: 0.85rem;
+      opacity: 0.6;
+      margin-top: 0.25rem;
+    }
+
+    .menu-item-price {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--brand-green);
+    }
+
+    /* Booking UI */
+    .booking-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-top: 4rem;
+    }
+
+    .booking-copy {
+      padding: 6rem;
+      background: var(--surface);
+    }
+
+    .booking-form-box {
+      padding: 6rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 1.5rem;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      color: var(--fg);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--dark-green);
+      box-shadow: 0 0 0 4px rgba(20, 40, 30, 0.05);
+    }
+
+    .btn-action {
+      background: var(--dark-green);
+      color: white;
+      width: 100%;
+      padding: 1.5rem;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      margin-top: 2.5rem;
+      transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .btn-action:hover {
+      background: var(--brand-green);
+      color: var(--dark-green);
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--dark-green);
+      color: white;
+      padding: 140px 0 60px;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 100px;
+    }
+
+    .footer-branding .logo {
+      color: white;
+      margin-bottom: 2.5rem;
+    }
+
+    .footer-links h5 {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+      opacity: 0.5;
+    }
+
+    .footer-links p {
+      font-size: 1.1rem;
+      line-height: 2;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: 1fr; gap: 4rem; }
+      .booking-container { grid-template-columns: 1fr; }
+      .booking-copy, .booking-form-box { padding: 4rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="site-nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span>BARMEIERS</span>
+        <span>CAFÉ & BIERGARTEN</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#about">Bootshaus</a></li>
+        <li><a href="#menu">Speisekarte</a></li>
+        <li><a href="#location">Lage</a></li>
+        <li><a href="#booking">Kontakt</a></li>
+      </ul>
+      <a href="#booking" style="text-decoration: none; font-weight: 600; font-size: 0.75rem; border: 1.5px solid var(--dark-green); padding: 0.8rem 1.8rem; border-radius: 50px; color: var(--dark-green); text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.3s;">Tisch Reservieren</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg-media">
+        <!-- New cinematic "Sunset Prost" image -->
+        <img src="https://images.unsplash.com/photo-1538332576228-eb5b4c4de6f5?auto=format&fit=crop&q=80&w=1920" class="image-bg" alt="Barmeiers Beer Garden">
+        <video class="video-bg" autoplay muted loop playsinline>
+          <source src="./mp49556l-216671_medium.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <span class="eyebrow" style="color: white; opacity: 0.8;">Seit 1926 in Hamburg</span>
+        <h1 id="hero-title">
+          <span class="intro-text">Moin im</span>
+          <span class="brand-name">Barmeiers.</span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- INTRODUCTION -->
+    <section id="about">
+      <div class="container">
+        <div class="section-intro">
+          <span class="eyebrow">Atmosphäre</span>
+          <h2>Bootshaus von 1926. <span class="highlight-green">Garten am Wasser.</span></h2>
+          <p>Ein Refugium zwischen Alster und Eppendorfer Mühlenteich. Wir laden dich ein auf unsere sonnige Gartenterrasse — zum Verweilen, Genießen und Seele-baumeln-lassen.</p>
+        </div>
+
+        <div class="feature-grid">
+          <!-- Item 1 -->
+          <div class="feature-card">
+            <div class="card-img">
+              <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=800" alt="Bier am Wasser">
+            </div>
+            <div class="card-content">
+              <span class="eyebrow">Erfrischung</span>
+              <h3>Bier & <span class="highlight-green">Wein.</span></h3>
+              <p>Frisch gezapftes Pils, feine Weine und sommerliche Spritz-Variationen in bester Lage.</p>
+            </div>
+          </div>
+          <!-- Item 2 -->
+          <div class="feature-card">
+            <div class="card-img">
+              <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=800" alt="Flammkuchen">
+            </div>
+            <div class="card-content">
+              <span class="eyebrow">Kulinarik</span>
+              <h3>Knusprig & <span class="highlight-green">Heiß.</span></h3>
+              <p>Hausgemachte Flammkuchen und knusprige Pizzen, serviert auf dem rustikalen Holzbrett.</p>
+            </div>
+          </div>
+          <!-- Item 3 -->
+          <div class="feature-card">
+            <div class="card-img">
+              <img src="https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?auto=format&fit=crop&q=80&w=800" alt="Gartenterrasse">
+            </div>
+            <div class="card-content">
+              <span class="eyebrow">Auszeit</span>
+              <h3>Alster <span class="highlight-green">Vibes.</span></h3>
+              <p>Der schönste Sonnenuntergang im Hamburger Norden, direkt am Bootssteg genießen.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU DARK SECTION -->
+    <section id="menu" class="dark-section">
+      <div class="container">
+        <div class="menu-title">
+          <h2>Trink was. <span class="highlight-green">Iss was.</span></h2>
+        </div>
+
+        <div class="menu-grid">
+          <!-- Column 1 -->
+          <div class="menu-col">
+            <span class="eyebrow" style="color: var(--brand-green); margin-bottom: 3rem;">Vom Fass & Steg</span>
+            <div class="menu-list">
+              <div class="menu-item">
+                <div class="menu-item-info">
+                  <h4>Pils vom Fass</h4>
+                  <p>Hell, herb, hamburgisch</p>
+                </div>
+                <div class="menu-item-price">5,20 €</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-info">
+                  <h4>Aperol Spritz</h4>
+                  <p>Prosecco, Aperol, Soda, Orange</p>
+                </div>
+                <div class="menu-item-price">8,50 €</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-info">
+                  <h4>Lillet Wild Berry</h4>
+                  <p>Lillet Blanc, Schweppes Wild Berry, Beeren</p>
+                </div>
+                <div class="menu-item-price">8,90 €</div>
+              </div>
+            </div>
+          </div>
+          <!-- Column 2 -->
+          <div class="menu-col">
+            <span class="eyebrow" style="color: var(--brand-green); margin-bottom: 3rem;">Aus dem Steinofen</span>
+            <div class="menu-list">
+              <div class="menu-item">
+                <div class="menu-item-info">
+                  <h4>Flammkuchen Elsässer</h4>
+                  <p>Speck, Zwiebeln, Schmand</p>
+                </div>
+                <div class="menu-item-price">12,50 €</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-info">
+                  <h4>Vegetaria Eppendorf</h4>
+                  <p>Kirschtomaten, Rucola, Grana Padano</p>
+                </div>
+                <div class="menu-item-price">13,80 €</div>
+              </div>
+              <div class="menu-item">
+                <div class="menu-item-info">
+                  <h4>Süßer Traum</h4>
+                  <p>Apfel, Zimt, Mandeln, Honig</p>
+                </div>
+                <div class="menu-item-price">9,50 €</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVATION -->
+    <section id="booking">
+      <div class="container">
+        <div class="section-intro" style="margin-bottom: 4rem;">
+          <span class="eyebrow">Anfrage</span>
+          <h2>Komm <span class="highlight-green">vorbei.</span></h2>
+        </div>
+        
+        <div class="booking-container">
+          <div class="booking-copy">
+            <h3 style="font-size: 2.8rem; margin-bottom: 2rem; color: var(--dark-green);">Einfach anlegen.</h3>
+            <p style="font-size: 1.2rem; color: var(--muted); margin-bottom: 3rem;">Spontane Besuche sind uns am liebsten. Fast immer findet sich ein Plätzchen an der Sonne. Für größere Gruppen ab 10 Personen oder exklusive Events bitten wir um eine kurze Anfrage über das Formular.</p>
+            <div style="font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.8;">
+              <p>Drosselstraße 1</p>
+              <p>22305 Hamburg</p>
+              <br>
+              <p>Moin@barmeiers.de</p>
+            </div>
+          </div>
+          <div class="booking-form-box">
+            <form id="res-form">
+              <div class="form-row">
+                <input type="text" placeholder="Vorname" required>
+                <input type="text" placeholder="Nachname" required>
+              </div>
+              <input type="email" placeholder="E-Mail Adresse" style="margin-bottom: 1.5rem;" required>
+              <div class="form-row">
+                <input type="date" required>
+                <input type="number" placeholder="Gäste" required>
+              </div>
+              <textarea placeholder="Deine Nachricht / Anlass..." style="height: 140px; margin-top: 1rem;"></textarea>
+              <button type="submit" class="btn-action">Anfrage senden →</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-branding">
+          <a href="#" class="logo">
+            <span>BARMEIERS</span>
+            <span>CAFÉ & BIERGARTEN</span>
+          </a>
+          <p style="opacity: 0.6; font-size: 0.9rem;">Dein Platz am Wasser seit fast 100 Jahren.</p>
+        </div>
+        <div class="footer-links">
+          <h5>Öffnungszeiten</h5>
+          <p>Täglich ab 12:00 Uhr<br>Open End (wetterabhängig)</p>
+        </div>
+        <div class="footer-links">
+          <h5>Social</h5>
+          <p>Instagram<br>Facebook</p>
+        </div>
+      </div>
+      <div style="opacity: 0.25; font-size: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 2.5rem; display: flex; justify-content: space-between;">
+        <span>© 2026 Barmeiers Bootshaus. Hamburg Eppendorf.</span>
+        <span>Impressum / Datenschutz</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 1. Split Hero Text for Characters (Nested preservation)
+    const title = document.getElementById('hero-title');
+    const sections = title.querySelectorAll('span');
+    
+    sections.forEach(span => {
+      const text = span.innerText;
+      span.innerHTML = '';
+      text.split('').forEach(char => {
+        const s = document.createElement('span');
+        s.innerText = char === ' ' ? '\u00A0' : char;
+        s.classList.add('char');
+        span.appendChild(s);
+      });
+    });
+
+    // 2. Navigation State Change
+    ScrollTrigger.create({
+      start: 'top -100',
+      onEnter: () => document.getElementById('site-nav').classList.add('scrolled'),
+      onLeaveBack: () => document.getElementById('site-nav').classList.remove('scrolled'),
+    });
+
+    // 3. Staggered Reveal for Sections
+    const revealTargets = gsap.utils.toArray('section > .container > *');
+    revealTargets.forEach(target => {
+      gsap.from(target, {
+        scrollTrigger: {
+          trigger: target,
+          start: 'top 90%',
+          toggleActions: 'play none none none'
+        },
+        y: 60,
+        opacity: 0,
+        duration: 1.4,
+        ease: 'expo.out'
+      });
+    });
+
+    // 4. Hero Visual Interaction & Mouse Reactive Parallax
+    const hero = document.querySelector('.hero');
+    const chars = document.querySelectorAll('.char');
+    const glow = document.querySelector('.hero-glow');
+
+    hero.addEventListener('mousemove', (e) => {
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      
+      const xPos = (clientX / innerWidth) - 0.5;
+      const yPos = (clientY / innerHeight) - 0.5;
+
+      // Update Glow Position
+      glow.style.setProperty('--mouse-x', `${clientX}px`);
+      glow.style.setProperty('--mouse-y', `${clientY}px`);
+
+      chars.forEach((char, index) => {
+        const factor = (index % 5) + 1;
+        gsap.to(char, {
+          x: xPos * 60 * factor,
+          y: yPos * 60 * factor,
+          duration: 1.5,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
+      });
+
+      // Subtle Background Parallax
+      gsap.to('.image-bg', {
+        x: xPos * 30,
+        y: yPos * 30,
+        duration: 2.5,
+        ease: 'power2.out'
+      });
+    });
+
+    gsap.to('.hero-content', {
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      },
+      y: 180,
+      opacity: 0,
+      ease: 'none'
+    });
+
+    // 5. Form Focus Effect
+    document.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('focus', () => {
+        gsap.to(el, { scale: 1.01, duration: 0.3 });
+      });
+      el.addEventListener('blur', () => {
+        gsap.to(el, { scale: 1, duration: 0.3 });
+      });
+    });
+
+  </script>
+</body>
+</html>
